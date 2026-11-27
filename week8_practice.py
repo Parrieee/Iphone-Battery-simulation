@@ -1,36 +1,38 @@
 # week8_practice.py
-# First version of my Mobile Phone Charging Simulator (planned in Week 8).
+# My Mobile Phone Charging Simulator (planned in Week 8).
 #
-# It asks for three inputs, prints a True/False check for each one,
-# and prints one estimated charge time.
+# It asks for three inputs and prints one estimated charge time.
 #
-# There is no if or while yet, so:
-#   - an input outside its range prints False, but the time is still calculated
-#   - an input that is not a number (e.g. "two") prints False, then the
-#     calculation crashes with a ValueError
-# Next version: use if and while to ask again instead.
+# Week 9: first version. No if or while, so wrong input was still used,
+#         and text like "two" crashed with a ValueError.
+# Week 10: while loops ask again until each input is valid,
+#          and an if/else handles a battery that is already full.
 
 print("Mobile Phone Charging Simulator")
 print("-------------------------------")
 
-# 1. Ask for the inputs (input() always gives back text)
-capacity_text = input("Battery capacity (mAh, 500 to 10000): ")
-level_text = input("Starting battery level (%, 0 to 100): ")
-current_text = input("Charging current (A, above 0 and up to 5): ")
-
-# 2. Check each input: is it a number, and is it in the valid range?
+# 1. Ask for each input until it is valid (input() always gives back text)
 # replace(".", "", 1) lets one decimal point through, so "2.0" counts as a number.
-# "and" stops at the first False, so float() is never run on text like "two" here.
-capacity_ok = capacity_text.replace(".", "", 1).isdigit() and 500 <= float(capacity_text) <= 10000
-level_ok = level_text.replace(".", "", 1).isdigit() and 0 <= float(level_text) <= 100
-current_ok = current_text.replace(".", "", 1).isdigit() and 0 < float(current_text) <= 5
+# "and" stops at the first False, so float() is never run on text like "two".
+capacity_text = input("Battery capacity (mAh, 500 to 10000): ")
+while not (capacity_text.replace(".", "", 1).isdigit() and 500 <= float(capacity_text) <= 10000):
+    print("Not valid. Please type a number from 500 to 10000.")
+    capacity_text = input("Battery capacity (mAh, 500 to 10000): ")
+
+level_text = input("Starting battery level (%, 0 to 100): ")
+while not (level_text.replace(".", "", 1).isdigit() and 0 <= float(level_text) <= 100):
+    print("Not valid. Please type a number from 0 to 100.")
+    level_text = input("Starting battery level (%, 0 to 100): ")
+
+current_text = input("Charging current (A, above 0 and up to 5): ")
+while not (current_text.replace(".", "", 1).isdigit() and 0 < float(current_text) <= 5):
+    print("Not valid. Please type a number above 0 and up to 5.")
+    current_text = input("Charging current (A, above 0 and up to 5): ")
 
 print()
-print(f"Capacity valid: {capacity_ok}")
-print(f"Level valid:    {level_ok}")
-print(f"Current valid:  {current_ok}")
+print("All inputs are valid.")
 
-# 3. Calculate the charge time
+# 2. Calculate the charge time
 # charge needed (Ah) = capacity / 1000 x (100 - level) / 100
 # time (hours)       = charge needed / current
 capacity = float(capacity_text)
@@ -41,6 +43,10 @@ charge_needed = capacity / 1000 * (100 - level) / 100
 time_hours = charge_needed / current
 time_minutes = time_hours * 60
 
+# 3. Print the result
 print()
-print(f"Charge needed: {charge_needed:.2f} Ah")
-print(f"Estimated charge time: {time_minutes:.1f} min ({time_hours:.2f} h)")
+if level == 100:
+    print("The battery is already full, so no charging is needed.")
+else:
+    print(f"Charge needed: {charge_needed:.2f} Ah")
+    print(f"Estimated charge time: {time_minutes:.1f} min ({time_hours:.2f} h)")
