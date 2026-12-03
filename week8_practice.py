@@ -7,6 +7,8 @@
 #         and text like "two" crashed with a ValueError.
 # Week 10: while loops ask again until each input is valid,
 #          and an if/else handles a battery that is already full.
+# Week 11: a fourth input, internal resistance, and the battery heat
+#          while charging: power lost = current squared x resistance.
 
 print("Mobile Phone Charging Simulator")
 print("-------------------------------")
@@ -29,6 +31,11 @@ while not (current_text.replace(".", "", 1).isdigit() and 0 < float(current_text
     print("Not valid. Please type a number above 0 and up to 5.")
     current_text = input("Charging current (A, above 0 and up to 5): ")
 
+resistance_text = input("Internal resistance (mOhm, 20 to 300): ")
+while not (resistance_text.replace(".", "", 1).isdigit() and 20 <= float(resistance_text) <= 300):
+    print("Not valid. Please type a number from 20 to 300.")
+    resistance_text = input("Internal resistance (mOhm, 20 to 300): ")
+
 print()
 print("All inputs are valid.")
 
@@ -43,10 +50,18 @@ charge_needed = capacity / 1000 * (100 - level) / 100
 time_hours = charge_needed / current
 time_minutes = time_hours * 60
 
-# 3. Print the result
+# 3. Battery heat while charging
+# power lost (W)  = current squared x resistance (in ohms, so mOhm / 1000)
+# heat energy (J) = power lost x time in seconds
+resistance = float(resistance_text) / 1000
+heat_power = current ** 2 * resistance
+heat_energy = heat_power * time_hours * 3600
+
+# 4. Print the result
 print()
 if level == 100:
     print("The battery is already full, so no charging is needed.")
 else:
     print(f"Charge needed: {charge_needed:.2f} Ah")
     print(f"Estimated charge time: {time_minutes:.1f} min ({time_hours:.2f} h)")
+    print(f"Heat made in the battery: {heat_power:.2f} W, {heat_energy:.0f} J in total")
