@@ -1,14 +1,19 @@
 # week8_practice.py
-# My Mobile Phone Charging Simulator (planned in Week 8).
+# Mobile Phone Charging Simulator (planned in Week 8, final version Week 12).
 #
-# It asks for three inputs and prints one estimated charge time.
+# It asks for four inputs: battery capacity, starting level, charging current
+# and internal resistance. It prints how much charge is needed, how long the
+# phone takes to charge, and how much heat the battery makes while charging.
 #
-# Week 9: first version. No if or while, so wrong input was still used,
-#         and text like "two" crashed with a ValueError.
-# Week 10: while loops ask again until each input is valid,
-#          and an if/else handles a battery that is already full.
-# Week 11: a fourth input, internal resistance, and the battery heat
-#          while charging: power lost = current squared x resistance.
+# How it changed:
+#   Week 9:  first version, three inputs. No if or while, so wrong input was
+#            still used, and text like "two" crashed with a ValueError.
+#   Week 10: while loops ask again until each input is valid, and an if/else
+#            handles a battery that is already full.
+#   Week 11: a fourth input, internal resistance, and the battery heat:
+#            power lost = current squared x resistance.
+#   Week 12: charging slows down near full. Full current up to 80 %,
+#            then half the current from 80 % to 100 %.
 
 print("Mobile Phone Charging Simulator")
 print("-------------------------------")
@@ -39,29 +44,42 @@ while not (resistance_text.replace(".", "", 1).isdigit() and 20 <= float(resista
 print()
 print("All inputs are valid.")
 
-# 2. Calculate the charge time
-# charge needed (Ah) = capacity / 1000 x (100 - level) / 100
-# time (hours)       = charge needed / current
+# 2. Turn the text into numbers (resistance from mOhm to ohms)
 capacity = float(capacity_text)
 level = float(level_text)
 current = float(current_text)
+resistance = float(resistance_text) / 1000
 
+# 3. Charge needed in two stages, in amp-hours (Ah)
+# stage 1: from the starting level up to 80 %   (nothing if it starts above 80 %)
+# stage 2: from 80 % up to 100 %                (or from the starting level if above 80 %)
+# max(a, b) gives the bigger of the two numbers.
 charge_needed = capacity / 1000 * (100 - level) / 100
-time_hours = charge_needed / current
+stage1_charge = capacity / 1000 * max(0, 80 - level) / 100
+stage2_charge = capacity / 1000 * (100 - max(level, 80)) / 100
+
+# 4. Time for each stage: time (hours) = charge / current
+# Real batteries slow down near full, so stage 2 uses half the current.
+stage2_current = current / 2
+stage1_hours = stage1_charge / current
+stage2_hours = stage2_charge / stage2_current
+time_hours = stage1_hours + stage2_hours
 time_minutes = time_hours * 60
 
-# 3. Battery heat while charging
-# power lost (W)  = current squared x resistance (in ohms, so mOhm / 1000)
-# heat energy (J) = power lost x time in seconds
-resistance = float(resistance_text) / 1000
-heat_power = current ** 2 * resistance
-heat_energy = heat_power * time_hours * 3600
+# 5. Battery heat: power lost (W) = current squared x resistance,
+#    heat energy (J) = power lost x time in seconds, added up for both stages
+stage1_power = current ** 2 * resistance
+stage2_power = stage2_current ** 2 * resistance
+heat_energy = stage1_power * stage1_hours * 3600 + stage2_power * stage2_hours * 3600
 
-# 4. Print the result
+# 6. Print the result
 print()
 if level == 100:
     print("The battery is already full, so no charging is needed.")
 else:
     print(f"Charge needed: {charge_needed:.2f} Ah")
     print(f"Estimated charge time: {time_minutes:.1f} min ({time_hours:.2f} h)")
-    print(f"Heat made in the battery: {heat_power:.2f} W, {heat_energy:.0f} J in total")
+    print(f"  up to 80 %:   {stage1_hours * 60:.1f} min at {current:.1f} A")
+    print(f"  80 to 100 %:  {stage2_hours * 60:.1f} min at {stage2_current:.1f} A")
+    print(f"Heat made in the battery: {stage1_power:.2f} W, then {stage2_power:.2f} W, "
+          f"{heat_energy:.0f} J in total")

@@ -1,9 +1,13 @@
 # gui_starter.py
-# A simple first window for my Mobile Phone Charging Simulator.
+# A simple window for my Mobile Phone Charging Simulator (final version Week 12).
 # It does the same job as week8_practice.py, but with boxes and a button
 # instead of input() and print().
-# Week 11: a message that says which box is wrong, and a fourth box for
-#          internal resistance so the window can show the battery heat.
+#
+# How it changed:
+#   Week 10: first version, three boxes, one general error message.
+#   Week 11: a message that says which box is wrong, and a fourth box for
+#            internal resistance so the window can show the battery heat.
+#   Week 12: charging slows down near full, the same as week8_practice.py.
 
 import tkinter as tk
 
@@ -36,22 +40,31 @@ def calculate():
         answer.config(text="Resistance must be a number from 20 to 300 mOhm.")
         return
 
-    # 4. The same calculation as week8_practice.py
+    # 4. The same calculation as week8_practice.py:
+    #    full current up to 80 %, then half the current from 80 % to 100 %
     capacity = float(capacity_text)
     level = float(level_text)
     current = float(current_text)
     resistance = float(resistance_text) / 1000
-    charge_needed = capacity / 1000 * (100 - level) / 100
-    time_hours = charge_needed / current
-    heat_power = current ** 2 * resistance
-    heat_energy = heat_power * time_hours * 3600
+
+    stage1_charge = capacity / 1000 * max(0, 80 - level) / 100
+    stage2_charge = capacity / 1000 * (100 - max(level, 80)) / 100
+    stage2_current = current / 2
+    stage1_hours = stage1_charge / current
+    stage2_hours = stage2_charge / stage2_current
+    time_hours = stage1_hours + stage2_hours
+
+    stage1_power = current ** 2 * resistance
+    stage2_power = stage2_current ** 2 * resistance
+    heat_energy = stage1_power * stage1_hours * 3600 + stage2_power * stage2_hours * 3600
 
     # 5. Show the answer in the window (\n starts a new line)
     if level == 100:
         answer.config(text="The battery is already full.")
     else:
         answer.config(text=f"Charge time: {time_hours * 60:.1f} min\n"
-                           f"Heat: {heat_power:.2f} W, {heat_energy:.0f} J in total")
+                           f"({stage1_hours * 60:.1f} min up to 80 %, {stage2_hours * 60:.1f} min after)\n"
+                           f"Heat: {heat_energy:.0f} J in total")
 
 
 # Make the window
